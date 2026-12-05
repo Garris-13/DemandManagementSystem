@@ -50,23 +50,27 @@
 ## 项目结构
 
 ```
-xuqiu0/
-├── src/                          # 源代码
-│   ├── RequirementManagementSystem2.java   # 主程序入口
-│   ├── LoginGUI_Fixed.java                 # 登录界面
-│   ├── RequirementManagementGUI.java       # 主界面
-│   ├── DatabaseConfig.java                 # 数据库连接配置
-│   ├── RBACService.java                    # RBAC 权限服务
-│   ├── *DAO.java                           # 数据访问层
-│   ├── *.java                              # 实体与业务模型
-│   └── test/SimpleTest.java                # 数据库连接测试
-├── lib/
-│   └── mysql-connector-j-9.4.0.jar         # MySQL JDBC 驱动
-├── xuqiu0.iml                    # IntelliJ 模块配置
-└── README.md
+src/
+├── app/            # 主入口、主窗口、仪表盘、共用 Swing 控件
+├── auth/           # 登录与注册
+├── requirements/   # 需求列表、编辑、确认、变更历史
+├── acquisition/    # 需求获取记录
+├── trace/          # 需求追溯
+├── projects/       # 项目、模块、版本
+├── users/          # 用户管理、用户数据访问
+├── security/       # 权限检查、角色、数据范围、角色约束与继承
+├── database/       # MySQL 连接配置
+├── legacy/         # 旧入口及历史界面
+├── tools/          # 数据库认证检查、密码维护工具
+└── checks/test/    # 数据库连接测试
+lib/                # MySQL JDBC 驱动
 ```
 
 ---
+
+### 调试入口
+
+例如，排查“编辑需求”时，可以从 `requirements/RequirementView.java` 的按钮监听器开始，在 `RequirementEditor.showEditRequirementDialog` 设断点，再跟进 `RequirementDAO.updateRequirement`。如果按钮没有出现，在 `security/PermissionChecks.java` 的 `checkPermission` 查看当前用户与操作名。各功能目录在 IDEA 中各自作为源码根目录，以保留原有 Java 类名。
 
 ## 环境要求
 
@@ -83,7 +87,7 @@ xuqiu0/
 
 ### 1. 配置数据库
 
-编辑 `src/DatabaseConfig.java`，修改连接信息：
+编辑 `src/database/DatabaseConfig.java`，修改连接信息：
 
 ```java
 private static final String URL = "jdbc:mysql://127.0.0.1:3306/requirement_db?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai";
@@ -105,11 +109,12 @@ java RequirementManagementSystem2 debug
 
 ### 3. 命令行编译运行
 
-在项目根目录执行：
+在项目根目录打开 PowerShell，执行：
 
-```bash
-# 编译
-javac -encoding UTF-8 -cp "lib/mysql-connector-j-9.4.0.jar" -d out src/*.java src/test/*.java
+```powershell
+# 编译全部功能目录
+$sources = (Get-ChildItem src -Recurse -Filter *.java).FullName
+javac -encoding UTF-8 -cp "lib/mysql-connector-j-9.4.0.jar" -d out $sources
 
 # 运行
 java -cp "out;lib/mysql-connector-j-9.4.0.jar" RequirementManagementSystem2
